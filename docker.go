@@ -16,7 +16,7 @@ import (
 type ContainerLifecycle interface {
 	CreateContainer(ContainerConfig) (string, error)
 	StartContainer(string) (error)
-	ListenContainerErrors() (<-chan error)
+	GetContainerErrorChan() (<-chan error)
 	StopContainer(string) (error)
 }
 
@@ -42,6 +42,11 @@ type Containerlet struct {
 	ContainerLifecycle
 
 	ContainerID string
+	CallbackChan <-chan string // for piping persistent container failures to daemon
+}
+
+func (clet *Containerlet) MonitorAndRestartOnFailure(errChan <-chan error) {
+	// continuously read values from error chan (if any) and respond arppropriately via CallbackChan
 }
 
 // creates container and if successful returns channel to listen to container events a.k.a detect failures
@@ -56,6 +61,9 @@ func (clet *Containerlet) CreateAndListen() {
 	if err != nil {
 		log.Fatal(err)
 	}
+
+	errChan := clet.GetContainerErrorChan()
+	go clet.MonitorAndRestartOnFailure(errChan)
 }
 
 func NewContainerlet(ContainerConfig ContainerConfig, ContainerLifecycle ContainerLifecycle) *Containerlet {
@@ -70,6 +78,9 @@ type MobyClient struct {
 	Ctx    context.Context
 	Client *client.Client
 }
+
+// aka pull image if not there
+func (mb *MobyClient) PrepareImage() () {}
 
 func (mb *MobyClient) CreateContainer(cfg ContainerConfig) (string, error) {
 	envVars := MapToEnvArr(cfg.EnvMap)
@@ -101,7 +112,7 @@ func (mb *MobyClient) StartContainer(containerID string) error {
 	return err
 }
 
-func (mb *MobyClient) ListenContainerErrors() (<-chan error) {
+func (mb *MobyClient) GetContainerErrorChan() (<-chan error) {
 	eventResults := mb.Client.Events(
 		mb.Ctx,
 		client.EventsListOptions{},
@@ -115,6 +126,16 @@ func (mb *MobyClient) StopContainer(containerID string) error {
 		mb.Ctx,
 		containerID,
 		client.ContainerStopOptions{},
+	)
+	return err
+}
+
+// technically stops and deletes container
+func (mb *MobyClient) DeleteContainer(containerID string) error {
+	_, err := mb.Client.ContainerRemove(
+		mb.Ctx,
+		containerID,
+		client.ContainerRemoveOptions{},
 	)
 	return err
 }
