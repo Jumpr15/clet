@@ -15,8 +15,9 @@ import (
 
 type ContainerLifecycle interface {
 	CreateContainer(ContainerConfig) (string, error)
-	StartContainer(string) error
-	StopContainer()
+	StartContainer(string) (error)
+	ListenContainerErrors() (<-chan error)
+	StopContainer(string) (error)
 }
 
 type ContainerConfig struct {
@@ -97,9 +98,6 @@ func (mb *MobyClient) CreateContainer(cfg ContainerConfig) (string, error) {
 
 func (mb *MobyClient) StartContainer(containerID string) error {
 	_, err := mb.Client.ContainerStart(mb.Ctx, containerID, client.ContainerStartOptions{})
-	if err != nil {
-		log.Fatal(err)
-	}
 	return err
 }
 
@@ -112,8 +110,13 @@ func (mb *MobyClient) ListenContainerErrors() (<-chan error) {
 	return errChan
 }
 
-func (mb *MobyClient) StopContainer() {
-	
+func (mb *MobyClient) StopContainer(containerID string) error {
+	_, err := mb.Client.ContainerStop(
+		mb.Ctx,
+		containerID,
+		client.ContainerStopOptions{},
+	)
+	return err
 }
 
 func NewMobyClient(ctx context.Context) (*MobyClient, error) {
