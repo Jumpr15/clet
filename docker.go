@@ -103,7 +103,18 @@ func (mb *MobyClient) StartContainer(containerID string) error {
 	return err
 }
 
-func (mb *MobyClient) StopContainer() {}
+func (mb *MobyClient) ListenContainerErrors() (<-chan error) {
+	eventResults := mb.Client.Events(
+		mb.Ctx,
+		client.EventsListOptions{},
+	)
+	errChan := eventResults.Err
+	return errChan
+}
+
+func (mb *MobyClient) StopContainer() {
+	
+}
 
 func NewMobyClient(ctx context.Context) (*MobyClient, error) {
 	c, err := client.New() // use fromenv later to inject env variables
