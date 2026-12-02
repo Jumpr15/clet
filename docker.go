@@ -18,6 +18,7 @@ type ContainerLifecycle interface {
 	StartContainer(string) (error)
 	GetContainerErrorChan() (<-chan error)
 	StopContainer(string) (error)
+	DeleteContainer(string) (error)
 }
 
 type ContainerConfig struct {
@@ -64,6 +65,13 @@ func (clet *Containerlet) CreateAndListen() {
 
 	errChan := clet.GetContainerErrorChan()
 	go clet.MonitorAndRestartOnFailure(errChan)
+}
+
+func (clet *Containerlet) StopAndRemove() {
+	err := clet.DeleteContainer(clet.ContainerID)
+	if err != nil {
+		log.Fatal(err)
+	}
 }
 
 func NewContainerlet(ContainerConfig ContainerConfig, ContainerLifecycle ContainerLifecycle) *Containerlet {
@@ -141,7 +149,9 @@ func (mb *MobyClient) DeleteContainer(containerID string) error {
 }
 
 func NewMobyClient(ctx context.Context) (*MobyClient, error) {
-	c, err := client.New() // use fromenv later to inject env variables
+	c, err := client.New(
+		client.FromEnv,
+	) // use fromenv later to inject env variables
 	// defer client.Close()
 	mobyClient := MobyClient{
 		Ctx:    ctx,
@@ -235,31 +245,6 @@ func main() {
 
 	// need to pull iamge before creating
 
-	// containerlet.CreateContainer(containerlet.ContainerConfig)
 	containerlet.CreateAndListen()
 
 }
-
-// 	res, err := apiClient.ContainerCreate(ctx, client.ContainerCreateOptions{
-// 		Name: containerName,
-// 		Image: imageName,
-// 		Config: &container.Config{
-// 			Env: envVars,
-// 			ExposedPorts: exposedPorts,
-// 		},
-// 		HostConfig: &container.HostConfig{
-// 			PortBindings: portBindings,
-// 		},
-// 	})
-// 	if err != nil {
-// 		log.Fatal(err)
-// 	}
-
-// 	log.Println("Container ID is:", res.ID)
-
-// 	_, err = apiClient.ContainerStart(ctx, res.ID, client.ContainerStartOptions{})
-// 	if err != nil {
-// 		log.Fatal(err)
-// 	}
-
-// }
