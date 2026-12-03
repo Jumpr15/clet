@@ -1,13 +1,13 @@
 package containerlet
 
 import (
-	"docker-sdk-test/types/containerConfig"
+	"docker-sdk-test/config"
 
 	"log"
 )
 
 type ContainerLifecycle interface {
-	CreateContainer(types.ContainerConfig) (string, error)
+	CreateContainer(config.Container) (string, error)
 	StartContainer(string) (error)
 	GetContainerErrorChan() (<-chan error)
 	StopContainer(string) (error)
@@ -15,7 +15,7 @@ type ContainerLifecycle interface {
 }
 
 type Containerlet struct {
-	types.ContainerConfig
+	config.Container
 	ContainerLifecycle
 
 	ContainerID string
@@ -28,7 +28,7 @@ func (clet *Containerlet) MonitorAndRestartOnFailure(errChan <-chan error) {
 
 // creates container and if successful returns channel to listen to container events a.k.a detect failures
 func (clet *Containerlet) CreateAndListen() {
-	containerID, err := clet.CreateContainer(clet.ContainerConfig)
+	containerID, err := clet.CreateContainer(clet.Container)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -50,9 +50,9 @@ func (clet *Containerlet) StopAndRemove() {
 	}
 }
 
-func New(ContainerConfig types.ContainerConfig, ContainerLifecycle ContainerLifecycle) *Containerlet {
+func New(Container config.Container, ContainerLifecycle ContainerLifecycle) *Containerlet {
 	client := Containerlet{
-		ContainerConfig:    ContainerConfig,
+		Container:    Container,
 		ContainerLifecycle: ContainerLifecycle,
 	}
 	return &client

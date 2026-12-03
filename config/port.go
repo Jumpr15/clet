@@ -1,4 +1,4 @@
-package types
+package config
 
 import (
 	"log"
@@ -8,7 +8,7 @@ import (
 	"github.com/moby/moby/api/types/network"
 )
 
-type PortConfig struct {
+type Port struct {
 	Protocol    network.IPProtocol // represented by string type
 	Address     netip.Addr
 	HostPort    network.Port
@@ -16,7 +16,7 @@ type PortConfig struct {
 }
 
 
-func New(Address string, HostPort uint16, ExposedPort uint16, Protocol network.IPProtocol) PortConfig {
+func NewPortConfig(Address string, HostPort uint16, ExposedPort uint16, Protocol network.IPProtocol) Port {
 	address, err := netip.ParseAddr(Address)
 	if err != nil {
 		log.Fatal(err)
@@ -29,7 +29,7 @@ func New(Address string, HostPort uint16, ExposedPort uint16, Protocol network.I
 	if ok == false {
 		log.Fatal("Error occurred during converting ExposedInt to ExposedPort")
 	}
-	portConfig := PortConfig{
+	portConfig := Port{
 		Protocol:    Protocol,
 		Address:     address,
 		HostPort:    hostPort,
@@ -38,7 +38,7 @@ func New(Address string, HostPort uint16, ExposedPort uint16, Protocol network.I
 	return portConfig
 }
 
-func ConvertPortConfig(portConfigList []PortConfig) (network.PortSet, network.PortMap) {
+func ConvertPortConfig(portConfigList []Port) (network.PortSet, network.PortMap) {
 	exposedPorts := make(map[network.Port]struct{})              // map of type network.PortSet
 	portBindings := make(map[network.Port][]network.PortBinding) // map of type network.PortMap
 

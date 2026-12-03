@@ -1,7 +1,7 @@
 package mobyClient
 
 import (
-	"docker-sdk-test/types" 
+	"docker-sdk-test/config" 
 	"docker-sdk-test/utils"
 
 	"log"
@@ -19,13 +19,10 @@ type MobyClient struct {
 // aka pull image if not there
 func (mb *MobyClient) PrepareImage() () {}
 
-func (mb *MobyClient) CreateContainer(cfg types.ContainerConfig) (string, error) {
+func (mb *MobyClient) CreateContainer(cfg config.Container) (string, error) {
 	envVars := utils.MapToEnvArr(cfg.EnvMap)
 
-	exposedPorts, portBindings := ConvertPortConfig([]types.PortConfig{cfg.PortConfig}) // not good practices change later !!! for port flexibility
-
-	log.Println(exposedPorts)
-	log.Println(portBindings)
+	exposedPorts, portBindings := config.ConvertPortConfig([]config.Port{cfg.PortConfig}) // not good practices change later !!! for port flexibility
 
 	res, err := mb.Client.ContainerCreate(mb.Ctx, client.ContainerCreateOptions{
 		Name:  cfg.ContainerName,
