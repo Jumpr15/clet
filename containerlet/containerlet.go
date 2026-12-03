@@ -19,10 +19,14 @@ type Containerlet struct {
 	ContainerLifecycle
 
 	ContainerID string
-	CallbackChan <-chan string // for piping persistent container failures to daemon
+	ErrorChan chan error // for piping persistent container failures to daemon
 }
 
 func (clet *Containerlet) MonitorAndRestartOnFailure(errChan <-chan error) {
+	for {
+		err := <-errChan
+		log.Println(err)
+	}
 	// continuously read values from error chan (if any) and respond arppropriately via CallbackChan
 }
 
@@ -44,16 +48,22 @@ func (clet *Containerlet) CreateAndListen() {
 }
 
 func (clet *Containerlet) StopAndRemove() {
-	err := clet.DeleteContainer(clet.ContainerID)
+	err := clet.StopContainer(clet.ContainerID)
+	if err != nil {
+		log.Fatal(err)
+	}	
+
+	err = clet.DeleteContainer(clet.ContainerID)
 	if err != nil {
 		log.Fatal(err)
 	}
 }
 
-func New(Container config.Container, ContainerLifecycle ContainerLifecycle) *Containerlet {
+func New(Container config.Container, ContainerLifecycle ContainerLifecycle, ErrorChan chan error) *Containerlet {
 	client := Containerlet{
 		Container:    Container,
 		ContainerLifecycle: ContainerLifecycle,
+		ErrorChan: ErrorChan,
 	}
 	return &client
 }

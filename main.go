@@ -18,19 +18,23 @@ func main() {
 	}
 	portConfig := config.NewPortConfig("127.0.0.1", 8090, 80, "tcp")
 
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
 
 	mobyClient, err := mobyClient.New(ctx)
 	if err != nil {
-		log.Fatal("encountered enough when creating moby api client", err)
+		log.Fatal("encountered error when creating moby api client", err)
 	}
 
+	errorChan := make(chan(error))
 	containerConfig := config.NewContainerConfig(imageName, containerName, envMap, portConfig)
 
-	clet := containerlet.New(containerConfig, mobyClient)
+	clet := containerlet.New(containerConfig, mobyClient, errorChan)
 	// need to pull iamge before creating
 
 	clet.CreateAndListen()
 
+	time.Sleep(30 * time.Second)
+
+	clet.StopAndRemove()
 }
