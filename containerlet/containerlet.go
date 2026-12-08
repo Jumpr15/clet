@@ -23,11 +23,14 @@ type Containerlet struct {
 }
 
 func (clet *Containerlet) MonitorAndRestartOnFailure(errChan <-chan error) {
-	for {
-		err := <-errChan
-		log.Println(err)
-	}
-	// continuously read values from error chan (if any) and respond arppropriately via CallbackChan
+	go func() {
+		log.Println("monitoring container errors")
+		for {
+			err := <-errChan
+			log.Println(err)
+		}
+		// continuously read values from error chan (if any) and respond arppropriately via CallbackChan
+	} ()
 }
 
 // creates container and if successful returns channel to listen to container events a.k.a detect failures
