@@ -1,4 +1,4 @@
-module docker-sdk-test
+module github.com/Jumpr15/clet
 
 go 1.26.0
 

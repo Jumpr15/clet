@@ -1,7 +1,7 @@
 package containerlet
 
 import (
-	"docker-sdk-test/config"
+	"github.com/Jumpr15/clet/config"
 
 	"log"
 )

@@ -1,8 +1,8 @@
 package mobyClient
 
 import (
-	"docker-sdk-test/config" 
-	"docker-sdk-test/utils"
+	"github.com/Jumpr15/clet/config" 
+	"github.com/Jumpr15/clet/utils"
 
 	"log"
 	"context"

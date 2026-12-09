@@ -1,9 +1,9 @@
 package main
 
 import (
-	"docker-sdk-test/config"
-	"docker-sdk-test/mobyclient"
-	"docker-sdk-test/containerlet"
+	"github.com/Jumpr15/clet/config"
+	"github.com/Jumpr15/clet/mobyclient"
+	"github.com/Jumpr15/clet/containerlet"
 
 	"context"
 	"log"
