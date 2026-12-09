@@ -21,7 +21,7 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
 
-	mobyClient, err := mobyClient.New(ctx)
+	mobyClient, err := mobyclient.New(ctx)
 	if err != nil {
 		log.Fatal("encountered error when creating moby api client", err)
 	}
