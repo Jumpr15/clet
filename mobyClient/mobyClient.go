@@ -1,4 +1,4 @@
-package mobyclient
+package mobyClient
 
 import (
 	"github.com/Jumpr15/clet/config" 

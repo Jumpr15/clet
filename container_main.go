@@ -2,7 +2,7 @@ package main
 
 import (
 	"github.com/Jumpr15/clet/config"
-	"github.com/Jumpr15/clet/mobyclient"
+	"github.com/Jumpr15/clet/mobyClient"
 	"github.com/Jumpr15/clet/containerlet"
 
 	"context"
@@ -21,7 +21,7 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
 
-	mobyClient, err := mobyclient.New(ctx)
+	mobyClient, err := mobyClient.New(ctx)
 	if err != nil {
 		log.Fatal("encountered error when creating moby api client", err)
 	}
