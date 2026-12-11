@@ -34,32 +34,34 @@ func (clet *Containerlet) MonitorAndRestartOnFailure(errChan <-chan error) {
 }
 
 // creates container and if successful returns channel to listen to container events a.k.a detect failures
-func (clet *Containerlet) CreateAndListen() {
+func (clet *Containerlet) CreateAndListen() (error) {
 	containerID, err := clet.CreateContainer(clet.Container)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	clet.ContainerID = containerID
 
 	err = clet.StartContainer(clet.ContainerID)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	errChan := clet.GetContainerErrorChan()
 	go clet.MonitorAndRestartOnFailure(errChan)
+	return nil
 }
 
-func (clet *Containerlet) StopAndRemove() {
+func (clet *Containerlet) StopAndRemove() (error) {
 	err := clet.StopContainer(clet.ContainerID)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}	
 
 	err = clet.DeleteContainer(clet.ContainerID)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
+	return nil
 }
 
 func New(Container config.Container, ContainerLifecycle ContainerLifecycle, ErrorChan chan error) *Containerlet {
